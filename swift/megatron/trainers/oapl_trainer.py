@@ -50,7 +50,14 @@ class MegatronOAPLTrainer(MegatronRLHFTrainer):
         # 1. extract OAPL scalars first — the collator drops unknown keys.
         rewards = [float(r['reward']) for r in raw_rows]
         v_stars = [float(r['v_star']) for r in raw_rows]
-        # 2. collate/pad input_ids+labels. padding_to is REQUIRED: with TP>1 +
+        # 2. ensure each row has `length` — packing_row (base.py:660) needs it.
+        #    AddLengthPreprocessor adds it in the normal flow; we bypass
+        #    pre-encoding, and ms-swift's loader can strip it, so inject it
+        #    defensively from input_ids here.
+        for r in raw_rows:
+            if 'length' not in r:
+                r['length'] = len(r['input_ids'])
+        # 3. collate/pad input_ids+labels. padding_to is REQUIRED: with TP>1 +
         #    --sequence_parallel ms-swift pads to a TP-compatible multiple.
         collated = self.template.data_collator(raw_rows, padding_to=get_padding_to(self.args))
         # 3. _prepare_batch pops `num_samples` from `collated` itself (the

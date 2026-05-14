@@ -47,7 +47,9 @@ class MegatronRLHFTrainer(BaseMegatronTrainer):
                 self.ref_models, args.ref_adapters[0], peft_format=True, adapter_name='ref_adapter')
 
     def _get_data_collator(self):
-        if self.args.rlhf_type in ('grpo', 'gkd'):
+        # 'oapl' (Bryonics): raw pre-tokenized rows reach the trainer uncollated;
+        # MegatronOAPLTrainer.get_batch does the collation itself.
+        if self.args.rlhf_type in ('grpo', 'gkd', 'oapl'):
             return identity_data_collator
         return super()._get_data_collator()
 

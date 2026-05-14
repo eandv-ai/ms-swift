@@ -10,6 +10,7 @@ if TYPE_CHECKING:
     from .gkd_trainer import MegatronGKDTrainer
     from .grpo_trainer import MegatronGRPOTrainer
     from .kto_trainer import MegatronKTOTrainer
+    from .oapl_trainer import MegatronOAPLTrainer
     from .reranker_trainer import MegatronRerankerTrainer
     from .reward_trainer import MegatronRewardTrainer
     from .rollout_mixin import MegatronRolloutMixin
@@ -20,6 +21,7 @@ else:
         'gkd_trainer': ['MegatronGKDTrainer'],
         'grpo_trainer': ['MegatronGRPOTrainer'],
         'kto_trainer': ['MegatronKTOTrainer'],
+        'oapl_trainer': ['MegatronOAPLTrainer'],
         'reward_trainer': ['MegatronRewardTrainer'],
         'rollout_mixin': ['MegatronRolloutMixin'],
         'embedding_trainer': ['MegatronEmbeddingTrainer'],

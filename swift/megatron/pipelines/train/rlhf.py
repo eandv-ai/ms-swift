@@ -21,7 +21,8 @@ class MegatronRLHF(MegatronSft):
             'gkd': 'MegatronGKDTrainer',
             'grpo': 'MegatronGRPOTrainer',
             'kto': 'MegatronKTOTrainer',
-            'rm': 'MegatronRewardTrainer'
+            'rm': 'MegatronRewardTrainer',
+            'oapl': 'MegatronOAPLTrainer',  # Bryonics — KARL §4.2 offline RL
         }
         module = importlib.import_module('swift.megatron.trainers')
         trainer_cls_name = trainer_mapping.get(args.rlhf_type)
@@ -35,7 +36,10 @@ class MegatronRLHF(MegatronSft):
 
     def _prepare_template(self) -> None:
         super()._prepare_template()
-        model_mapping = {'grpo': 'train', 'gkd': 'train', 'kto': 'kto'}
+        # 'oapl' -> 'train': OAPL must NOT use default 'rlhf' template mode,
+        # whose _rlhf_encode requires chosen/rejected pairs. (Pre-encoding is
+        # also bypassed for oapl, so this is belt-and-suspenders.)
+        model_mapping = {'grpo': 'train', 'gkd': 'train', 'kto': 'kto', 'oapl': 'train'}
         self.template.set_mode(model_mapping.get(self.args.rlhf_type, 'rlhf'))
 
     def _get_dataset(self):

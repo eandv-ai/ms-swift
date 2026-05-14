@@ -23,12 +23,16 @@ logger = get_logger()
 
 @dataclass
 class RLHFMegatronArgumentsMixin:
-    rlhf_type: Literal['dpo', 'kto', 'grpo', 'gkd', 'rm'] = None
+    rlhf_type: Literal['dpo', 'kto', 'grpo', 'gkd', 'rm', 'oapl'] = None
     loss_type: Optional[str] = None  # rlhf / plugins
     mcore_ref_model: Optional[str] = None
     mcore_ref_adapter: Optional[str] = None
 
     beta: Optional[float] = None
+    # OAPL (Bryonics, KARL §4.2): beta1 smooths V* = β1·logmeanexp(r/β1);
+    # beta2 is the KL-strength coefficient in the residual.
+    beta1: float = 0.5
+    beta2: float = 0.001
     rpo_alpha: Optional[float] = None
     reference_free: bool = False
     label_smoothing: float = 0.
